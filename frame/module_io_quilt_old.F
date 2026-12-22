@@ -808,7 +808,7 @@ okay_to_w = .false.
                 call add_to_bufsize_for_field( VarName, chunksize )
                 icurs = icurs + chunksize
               ENDIF
-            CASE ( int_open_for_write_commit )  ! only one per group of tasks
+            CASE ( INT_OPEN_FOR_WRITE_COMMIT )  ! only one per group of tasks
               hdrbufsize = obuf(icurs/itypesize)
               IF (num_commit_messages.EQ.0) THEN
                 call add_to_bufsize_for_field( 'COMMIT', hdrbufsize )
@@ -853,14 +853,14 @@ okay_to_w = .false.
 !      call to collect_on_comm: 1 bona fide output record from server task
 !      0 and noops from the rest.
 
-              IF ((hdr_tag.EQ.int_noop.AND.mytask_local.NE.0.AND.num_noops.LE.0)  &
-                  .OR.hdr_tag.NE.int_noop) THEN
+              IF ((hdr_tag.EQ.INT_NOOP.AND.mytask_local.NE.0.AND.num_noops.LE.0)  &
+                  .OR.hdr_tag.NE.INT_NOOP) THEN
                 write(VarName,'(I5.5)')vid 
 !write(0,*) 'X-2', hdrbufsize, get_hdr_tag( obuf ( icurs / itypesize ) ) , get_hdr_rec_size( obuf ( icurs / itypesize ) ), TRIM(VarName)
                 call add_to_bufsize_for_field( VarName, hdrbufsize )
                 vid = vid+1
               ENDIF
-              IF ( hdr_tag .EQ. int_noop ) num_noops = num_noops + 1
+              IF ( hdr_tag .EQ. INT_NOOP ) num_noops = num_noops + 1
               icurs = icurs + hdrbufsize
           END SELECT
         ENDDO ! }
@@ -904,7 +904,7 @@ okay_to_w = .false.
                 call store_piece_of_field( obuf(icurs/itypesize), VarName, chunksize )
                 icurs = icurs + chunksize
               ENDIF
-            CASE ( int_open_for_write_commit )  ! only one per group of tasks
+            CASE ( INT_OPEN_FOR_WRITE_COMMIT )  ! only one per group of tasks
               hdrbufsize = obuf(icurs/itypesize)
               IF (num_commit_messages.EQ.0) THEN
                 call store_piece_of_field( obuf(icurs/itypesize), 'COMMIT', hdrbufsize )
@@ -913,14 +913,14 @@ okay_to_w = .false.
               icurs = icurs + hdrbufsize
             CASE DEFAULT
               hdrbufsize = obuf(icurs/itypesize)
-              IF ((hdr_tag.EQ.int_noop.AND.mytask_local.NE.0.AND.num_noops.LE.0)  &
-                  .OR.hdr_tag.NE.int_noop) THEN
+              IF ((hdr_tag.EQ.INT_NOOP.AND.mytask_local.NE.0.AND.num_noops.LE.0)  &
+                  .OR.hdr_tag.NE.INT_NOOP) THEN
                 write(VarName,'(I5.5)')vid 
 !write(0,*) 'A-2b', hdrbufsize, get_hdr_tag( obuf ( icurs / itypesize ) ) , get_hdr_rec_size( obuf ( icurs / itypesize ) ), TRIM(VarName)
                 call store_piece_of_field( obuf(icurs/itypesize), VarName, hdrbufsize )
                 vid = vid+1
               ENDIF
-              IF ( hdr_tag .EQ. int_noop ) num_noops = num_noops + 1
+              IF ( hdr_tag .EQ. INT_NOOP ) num_noops = num_noops + 1
               icurs = icurs + hdrbufsize
           END SELECT
         ENDDO !}
@@ -983,12 +983,12 @@ okay_to_w = .false.
 ! actually quite easy.  "Noop" requests exist to help avoid race conditions.  
 ! In some cases, only one compute task will everything about a request so 
 ! other compute tasks send "noop" requests.  
-                CASE ( int_noop )
+                CASE ( INT_NOOP )
                   CALL int_get_noop_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize )
                   icurs = icurs + hdrbufsize
 
 ! The I/O server "root" handles the "put_dom_td_real" request.
-                CASE ( int_dom_td_real )
+                CASE ( INT_DOM_TD_REAL )
                   CALL mpi_type_size( MPI_REAL, ftypesize, ierr )
                   ALLOCATE( RData( bigbuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
                   CALL int_get_td_header( bigbuf(icurs/itypesize:), hdrbufsize, itypesize, ftypesize, &
@@ -1022,8 +1022,8 @@ okay_to_w = .false.
 
                   DEALLOCATE( RData )
 ! The I/O server "root" handles the "put_dom_ti_real" request.
-                CASE ( int_dom_ti_real )
-!write(0,*)' int_dom_ti_real '
+                CASE ( INT_DOM_TI_REAL )
+!write(0,*)' INT_DOM_TI_REAL '
                   CALL mpi_type_size( MPI_REAL, ftypesize, ierr )
                   ALLOCATE( RData( bigbuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
                   CALL int_get_ti_header( bigbuf(icurs/itypesize:), hdrbufsize, itypesize, ftypesize, &
@@ -1133,8 +1133,8 @@ okay_to_w = .false.
                   DEALLOCATE( IData)
  
 ! The I/O server "root" handles the "set_time" request.
-                CASE ( int_set_time )
-!write(0,*)' int_set_time '
+                CASE ( INT_SET_TIME )
+!write(0,*)' INT_SET_TIME '
                   CALL int_get_ti_header_char( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
                   SELECT CASE (use_package(io_form(DataHandle)))
@@ -1329,7 +1329,7 @@ okay_to_w = .false.
 ! In this case, the "okay_to_commit" is simply set to .true. so "write_field"
 ! requests will initiate writes to disk.  Actual commit will be done after
 ! all requests in this batch have been handled.
-                CASE ( int_open_for_write_commit )
+                CASE ( INT_OPEN_FOR_WRITE_COMMIT )
 
                   CALL int_get_handle_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                               DataHandle , code )
@@ -1805,7 +1805,7 @@ okay_to_w = .false.
                 call add_to_bufsize_for_field( VarName, chunksize )
                 icurs = icurs + chunksize
               ENDIF
-            CASE ( int_open_for_write_commit )  ! only one per group of tasks
+            CASE ( INT_OPEN_FOR_WRITE_COMMIT )  ! only one per group of tasks
               hdrbufsize = obuf(icurs/itypesize)
               IF (num_commit_messages.EQ.0) THEN
                 call add_to_bufsize_for_field( 'COMMIT', hdrbufsize )
@@ -1843,13 +1843,13 @@ okay_to_w = .false.
 !   5. Logic below does not allow any noop records through since each IO 
 !      server task now receives a valid record (from the 'compute-group master'
 !      when doing replicated output
-              IF (hdr_tag.NE.int_noop) THEN
+              IF (hdr_tag.NE.INT_NOOP) THEN
                 write(VarName,'(I5.5)')vid 
 !write(0,*) 'X-2', hdrbufsize, get_hdr_tag( obuf ( icurs / itypesize ) ) , get_hdr_rec_size( obuf ( icurs / itypesize ) ), TRIM(VarName)
                 call add_to_bufsize_for_field( VarName, hdrbufsize )
                 vid = vid+1
               ENDIF
-              IF ( hdr_tag .EQ. int_noop ) num_noops = num_noops + 1
+              IF ( hdr_tag .EQ. INT_NOOP ) num_noops = num_noops + 1
               icurs = icurs + hdrbufsize
 
           END SELECT
@@ -1894,7 +1894,7 @@ okay_to_w = .false.
                 icurs = icurs + chunksize
 !write(0,*) 'A-1a',TRIM(VarName),' icurs ',icurs,PatchStart(1:3),PatchEnd(1:3)
               ENDIF
-            CASE ( int_open_for_write_commit )  ! only one per group of tasks
+            CASE ( INT_OPEN_FOR_WRITE_COMMIT )  ! only one per group of tasks
               hdrbufsize = obuf(icurs/itypesize)
               IF (num_commit_messages.EQ.0) THEN
                 call store_piece_of_field( obuf(icurs/itypesize), 'COMMIT', hdrbufsize )
@@ -1903,14 +1903,14 @@ okay_to_w = .false.
               icurs = icurs + hdrbufsize
             CASE DEFAULT
               hdrbufsize = obuf(icurs/itypesize)
-              IF (hdr_tag.NE.int_noop) THEN
+              IF (hdr_tag.NE.INT_NOOP) THEN
 
                 write(VarName,'(I5.5)')vid 
 !write(0,*) 'A-2b', hdrbufsize, get_hdr_tag( obuf ( icurs / itypesize ) ) , get_hdr_rec_size( obuf ( icurs / itypesize ) ), TRIM(VarName)
                 call store_piece_of_field( obuf(icurs/itypesize), VarName, hdrbufsize )
                 vid = vid+1
               ENDIF
-              IF ( hdr_tag .EQ. int_noop ) num_noops = num_noops + 1
+              IF ( hdr_tag .EQ. INT_NOOP ) num_noops = num_noops + 1
               icurs = icurs + hdrbufsize
           END SELECT
        ENDDO !} while(icurs < obufsize)
@@ -1944,13 +1944,13 @@ okay_to_w = .false.
               SELECT CASE ( get_hdr_tag( obuf(icurs/itypesize) ) )
 ! The I/O server handles the "noop" (do nothing) request.  This is 
 ! actually quite easy.  "Noop" requests exist to help avoid race conditions.  
-                CASE ( int_noop )
+                CASE ( INT_NOOP )
                   CALL int_get_noop_header( obuf(icurs/itypesize), &
                                             hdrbufsize, itypesize )
                   icurs = icurs + hdrbufsize
 
 ! The I/O server "root" handles the "put_dom_td_real" request.
-                CASE ( int_dom_td_real )
+                CASE ( INT_DOM_TD_REAL )
                   CALL mpi_type_size( MPI_REAL, ftypesize, ierr )
                   ALLOCATE( RData( obuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
                   CALL int_get_td_header( obuf(icurs/itypesize:), hdrbufsize, itypesize, ftypesize, &
@@ -1988,7 +1988,7 @@ okay_to_w = .false.
 
                   DEALLOCATE( RData )
 ! Every I/O server handles the "put_dom_ti_real" request.
-                CASE ( int_dom_ti_real )
+                CASE ( INT_DOM_TI_REAL )
 
                   CALL mpi_type_size( MPI_REAL, ftypesize, ierr )
                   ALLOCATE( RData( obuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
@@ -2108,7 +2108,7 @@ okay_to_w = .false.
                   DEALLOCATE( IData)
  
 ! Every I/O server  handles the "set_time" request.
-                CASE ( int_set_time )
+                CASE ( INT_SET_TIME )
 
                   CALL int_get_ti_header_char( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
@@ -2308,7 +2308,7 @@ okay_to_w = .false.
 ! In this case, the "okay_to_commit" is simply set to .true. so "write_field"
 ! (INT_FIELD) requests will initiate writes to disk.  Actual commit will be done after
 ! all requests in this batch have been handled.
-                CASE ( int_open_for_write_commit )
+                CASE ( INT_OPEN_FOR_WRITE_COMMIT )
 
                   CALL int_get_handle_header( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                               DataHandle , code )
@@ -3091,7 +3091,7 @@ SUBROUTINE wrf_quilt_open_for_write_commit( DataHandle , Status )
 !ARP parallel IO
   IF(compute_group_master(1)) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle, int_open_for_write_commit )
+                                 DataHandle, INT_OPEN_FOR_WRITE_COMMIT )
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   END IF
@@ -3099,7 +3099,7 @@ SUBROUTINE wrf_quilt_open_for_write_commit( DataHandle , Status )
 
   IF ( wrf_dm_on_monitor() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle, int_open_for_write_commit )
+                                 DataHandle, INT_OPEN_FOR_WRITE_COMMIT )
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   ENDIF
@@ -3535,14 +3535,14 @@ SUBROUTINE wrf_quilt_set_time ( DataHandle, Data,  Status )
 ! can't tell that's what they are on the IO servers themselves - therefore use
 ! the compute_group_master process.
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
-                                      DataHandle, "TIMESTAMP", "", Data, int_set_time )
+                                      DataHandle, "TIMESTAMP", "", Data, INT_SET_TIME )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       END IF
 #else
       IF ( wrf_dm_on_monitor() ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
-                                      DataHandle, "TIMESTAMP", "", Data, int_set_time )
+                                      DataHandle, "TIMESTAMP", "", Data, INT_SET_TIME )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
@@ -3651,14 +3651,14 @@ SUBROUTINE wrf_quilt_put_dom_ti_real ( DataHandle,Element,   Data, Count,  Statu
 #ifdef PNETCDF_QUILT
       IF ( compute_group_master(1) ) THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
-                                 DataHandle, locElement, Data, Count, int_dom_ti_real )
+                                 DataHandle, locElement, Data, Count, INT_DOM_TI_REAL )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
 #else
       IF ( wrf_dm_on_monitor() ) THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
-                                 DataHandle, locElement, Data, Count, int_dom_ti_real )
+                                 DataHandle, locElement, Data, Count, INT_DOM_TI_REAL )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
