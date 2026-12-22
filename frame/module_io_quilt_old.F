@@ -82,7 +82,7 @@ MODULE module_wrf_quilt
   INTEGER          :: prev_server_for_handle = -1
   INTEGER          :: server_for_handle(int_num_handles)
   INTEGER          :: reduced(2), reduced_dummy(2)
-  LOGICAL, EXTERNAL :: wrf_dm_on_monitor
+  LOGICAL, EXTERNAL :: WRF_DM_ON_MONITOR
 
   INTEGER :: mpi_comm_avail,availrank
   LOGICAL :: in_avail=.false., poll_servers=.false.
@@ -419,7 +419,7 @@ MODULE module_wrf_quilt
          icolor=MPI_UNDEFINED
          in_avail=.false.
 
-         if(wrf_dm_on_monitor()) then
+         if(WRF_DM_ON_MONITOR()) then
             in_avail=.true. ! monitor process is in mpi_comm_avail
          endif
          icolor(1)=1
@@ -1149,7 +1149,7 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
 
 ! The I/O server "root" handles the "put_dom_ti_char" request.
-                CASE ( int_dom_ti_char )
+                CASE ( INT_DOM_TI_CHAR )
 !write(0,*)' before int_get_ti_header_char '
                   CALL int_get_ti_header_char( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
@@ -2124,7 +2124,7 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
 
 ! Every I/O server handles the "put_dom_ti_char" request.
-                CASE ( int_dom_ti_char )
+                CASE ( INT_DOM_TI_CHAR )
 
                   CALL int_get_ti_header_char( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
@@ -3020,7 +3020,7 @@ SUBROUTINE wrf_quilt_open_for_write_begin( FileName , gridid, Comm_compute, Comm
 #endif
   CASE DEFAULT
 
-     IF ( wrf_dm_on_monitor() ) THEN
+     IF ( WRF_DM_ON_MONITOR() ) THEN
         CALL int_gen_ofwb_header( hdrbuf, hdrbufsize, itypesize, &
                                   locFileName,locSysDepInfo,io_form_arg,DataHandle )
      ELSE
@@ -3041,7 +3041,7 @@ SUBROUTINE wrf_quilt_open_for_write_begin( FileName , gridid, Comm_compute, Comm
 #ifdef PNETCDF_QUILT
   IF ( compute_group_master(1) ) reduced(2) = i
 #else
-  IF ( wrf_dm_on_monitor() )  reduced(2) = i 
+  IF ( WRF_DM_ON_MONITOR() )  reduced(2) = i 
 #endif
   CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!JMTIMING   CALL end_timing("MPI_Reduce in wrf_quilt_open_for_write_begin")
@@ -3097,7 +3097,7 @@ SUBROUTINE wrf_quilt_open_for_write_commit( DataHandle , Status )
   END IF
 #else
 
-  IF ( wrf_dm_on_monitor() ) THEN
+  IF ( WRF_DM_ON_MONITOR() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
                                  DataHandle, INT_OPEN_FOR_WRITE_COMMIT )
   ELSE
@@ -3117,7 +3117,7 @@ SUBROUTINE wrf_quilt_open_for_write_commit( DataHandle , Status )
 #ifdef PNETCDF_QUILT
   IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-  IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+  IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
   CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!JMTIMING   CALL end_timing("MPI_Reduce in wrf_quilt_open_for_write_commit")
@@ -3278,7 +3278,7 @@ SUBROUTINE wrf_quilt_iosync ( DataHandle, Status )
 ! ARP Only want one command per IOServer if doing parallel IO
     IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-    IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+    IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
     CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !    CALL end_timing("MPI_Reduce in wrf_quilt_iosync")
@@ -3344,7 +3344,7 @@ SUBROUTINE wrf_quilt_ioclose ( DataHandle, Status )
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   ENDIF
 #else
-  IF ( wrf_dm_on_monitor() ) THEN
+  IF ( WRF_DM_ON_MONITOR() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
                                  DataHandle , INT_IOCLOSE )
   ELSE
@@ -3365,7 +3365,7 @@ SUBROUTINE wrf_quilt_ioclose ( DataHandle, Status )
 ! no longer a reduce over the IO servers to get it.
   IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-  IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+  IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
   CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!JMTIMING   CALL end_timing("MPI_Reduce in ioclose")
@@ -3429,7 +3429,7 @@ SUBROUTINE wrf_quilt_ioexit( Status )
   END IF
 #else
 
-  IF ( wrf_dm_on_monitor() ) THEN
+  IF ( WRF_DM_ON_MONITOR() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
                                  DataHandle , INT_IOEXIT )  ! Handle is dummy
   ELSE
@@ -3540,7 +3540,7 @@ SUBROUTINE wrf_quilt_set_time ( DataHandle, Data,  Status )
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       END IF
 #else
-      IF ( wrf_dm_on_monitor() ) THEN
+      IF ( WRF_DM_ON_MONITOR() ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
                                       DataHandle, "TIMESTAMP", "", Data, INT_SET_TIME )
       ELSE
@@ -3558,7 +3558,7 @@ SUBROUTINE wrf_quilt_set_time ( DataHandle, Data,  Status )
 #ifdef PNETCDF_QUILT
       IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
       CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
       ! send data to the i/o processor
@@ -3656,7 +3656,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_real ( DataHandle,Element,   Data, Count,  Statu
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
 #else
-      IF ( wrf_dm_on_monitor() ) THEN
+      IF ( WRF_DM_ON_MONITOR() ) THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
                                  DataHandle, locElement, Data, Count, INT_DOM_TI_REAL )
       ELSE
@@ -3675,7 +3675,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_real ( DataHandle,Element,   Data, Count,  Statu
 #ifdef PNETCDF_QUILT
       IF( compute_group_master(1) )  reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
       CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!JMTIMING       CALL end_timing("MPI_Reduce in wrf_quilt_put_dom_ti_real")
@@ -3814,7 +3814,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_integer ( DataHandle,Element,   Data, Count,  St
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
 #else
-      IF ( wrf_dm_on_monitor() ) THEN
+      IF ( WRF_DM_ON_MONITOR() ) THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
                                  DataHandle, locElement, Data, Count,     &
                                  INT_DOM_TI_INTEGER )
@@ -3834,7 +3834,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_integer ( DataHandle,Element,   Data, Count,  St
 #ifdef PNETCDF_QUILT
       IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
       CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 
@@ -3969,14 +3969,14 @@ SUBROUTINE wrf_quilt_put_dom_ti_char ( DataHandle, Element,  Data,  Status )
       IF(compute_group_master(1))THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
                                       DataHandle, Element, "", Data, &
-                                      int_dom_ti_char )
+                                      INT_DOM_TI_CHAR )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       END IF
 #else
-      IF ( wrf_dm_on_monitor() ) THEN
+      IF ( WRF_DM_ON_MONITOR() ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
-                                      DataHandle, Element, "", Data, int_dom_ti_char )
+                                      DataHandle, Element, "", Data, INT_DOM_TI_CHAR )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
@@ -4001,7 +4001,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_char ( DataHandle, Element,  Data,  Status )
 #ifdef PNETCDF_QUILT
       IF(compute_group_master(1))    reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
 !call mpi_comm_rank( comm_io_group , me, ierr )
 
@@ -4518,7 +4518,7 @@ SUBROUTINE wrf_quilt_put_var_ti_char ( DataHandle,Element,  Varname, Data,  Stat
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
 #else
-      IF ( wrf_dm_on_monitor() ) THEN
+      IF ( WRF_DM_ON_MONITOR() ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
                                       DataHandle, TRIM(Element),     &
                                       TRIM(VarName), TRIM(Data), INT_VAR_TI_CHAR )
@@ -4538,7 +4538,7 @@ SUBROUTINE wrf_quilt_put_var_ti_char ( DataHandle,Element,  Varname, Data,  Stat
 #ifdef PNETCDF_QUILT
       IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
       CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!JMTIMING       CALL end_timing("MPI_Reduce in wrf_quilt_put_var_ti_char")
@@ -4946,7 +4946,7 @@ SUBROUTINE wrf_quilt_write_field ( DataHandle , DateStr , VarName , Field , Fiel
       CALL mpi_x_comm_size( comm_io_group , tasks_in_group , ierr )
 
 #if 0
-      IF ( .NOT. wrf_dm_on_monitor() ) THEN     ! only one task in compute grid sends this message; send noops on others
+      IF ( .NOT. WRF_DM_ON_MONITOR() ) THEN     ! only one task in compute grid sends this message; send noops on others
         CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
 #endif
@@ -4959,7 +4959,7 @@ SUBROUTINE wrf_quilt_write_field ( DataHandle , DateStr , VarName , Field , Fiel
 #ifdef PNETCDF_QUILT
       IF ( compute_group_master(1) ) reduced(2) = DataHandle
 #else
-      IF ( wrf_dm_on_monitor() )  reduced(2) = DataHandle
+      IF ( WRF_DM_ON_MONITOR() )  reduced(2) = DataHandle
 #endif
       CALL mpi_x_reduce( reduced, reduced_dummy, 2, MPI_INTEGER, MPI_SUM, tasks_in_group-1, comm_io_group, ierr )
 !!ARPTIMING      CALL end_timing("MPI_Reduce in wrf_quilt_write_field dryrun")
