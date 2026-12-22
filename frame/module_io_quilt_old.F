@@ -745,7 +745,7 @@ okay_to_w = .false.
           ALLOCATE( obuf( 4096 ) )
           ! DataHandle is provided as second element of reduced
           CALL int_gen_handle_header( obuf, obufsize, itypesize, &
-                                      reduced(2) , int_ioclose )
+                                      reduced(2) , INT_IOCLOSE )
 
           if(poll_servers) then 
              ! Once we're done closing, we need to tell the master
@@ -777,7 +777,7 @@ okay_to_w = .false.
         DO WHILE ( icurs .lt. obufsize ) ! {
           hdr_tag = get_hdr_tag( obuf ( icurs / itypesize ) )
           SELECT CASE ( hdr_tag )
-            CASE ( int_field )
+            CASE ( INT_FIELD )
               CALL int_get_write_field_header ( obuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                 DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
                                                 DomainDesc , MemoryOrder , Stagger , DimNames ,              &
@@ -876,7 +876,7 @@ okay_to_w = .false.
 !write(0,*) 'A icurs ', icurs, ' obufsize ', obufsize
           hdr_tag = get_hdr_tag( obuf ( icurs / itypesize ) )
           SELECT CASE ( hdr_tag )
-            CASE ( int_field )
+            CASE ( INT_FIELD )
               CALL int_get_write_field_header ( obuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                 DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
                                                 DomainDesc , MemoryOrder , Stagger , DimNames ,              &
@@ -1220,7 +1220,7 @@ okay_to_w = .false.
                   CALL wrf_error_fatal( &
                          "quilt: should have handled int_ioexit already")
 ! The I/O server "root" handles the "ioclose" request.
-                CASE ( int_ioclose )
+                CASE ( INT_IOCLOSE )
                   CALL int_get_handle_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                               DataHandle , code )
                   icurs = icurs + hdrbufsize
@@ -1246,7 +1246,7 @@ okay_to_w = .false.
                     CASE ( IO_INTIO   )
                       CALL ext_int_inquire_filename( handle(DataHandle), fname, fstat, Status )
                       IF ( fstat .EQ. WRF_FILE_OPENED_FOR_WRITE .OR. fstat .EQ. WRF_FILE_OPENED_NOT_COMMITTED ) THEN
-                        CALL ext_int_ioclose(handle(DataHandle),Status)
+                        CALL ext_INT_IOCLOSE(handle(DataHandle),Status)
                       ENDIF
 #endif
 #ifdef YYY
@@ -1336,7 +1336,7 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
                   okay_to_commit(DataHandle) = .true.
 
-! The I/O server "root" handles the "write_field" (int_field) request.
+! The I/O server "root" handles the "write_field" (INT_FIELD) request.
 ! If okay_to_write(DataHandle) is .true. then the patch in the
 ! header (bigbuf) is written to a globally-sized internal output buffer via
 ! the call to store_patch_in_outbuf().  Note that this is where the actual
@@ -1344,9 +1344,9 @@ okay_to_w = .false.
 ! okay_to_write(DataHandle) is .false. then external I/O package interfaces
 ! are called to write metadata for I/O formats that support native metadata.
 !
-! NOTE that the I/O server "root" will only see write_field (int_field)
+! NOTE that the I/O server "root" will only see write_field (INT_FIELD)
 ! requests AFTER an "iosync" request.
-                CASE ( int_field )
+                CASE ( INT_FIELD )
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   CALL int_get_write_field_header ( bigbuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                     DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
@@ -1354,7 +1354,7 @@ okay_to_w = .false.
                                                     DomainStart , DomainEnd ,                                    &
                                                     MemoryStart , MemoryEnd ,                                    &
                                                     PatchStart , PatchEnd )
-!write(0,*)' int_field ',TRIM(VarName),DataHandle,okay_to_write(DataHandle)
+!write(0,*)' INT_FIELD ',TRIM(VarName),DataHandle,okay_to_write(DataHandle)
                   icurs = icurs + hdrbufsize
 
                   IF ( okay_to_write(DataHandle) ) THEN
@@ -1438,7 +1438,7 @@ okay_to_w = .false.
 ! (via a call to store_patch_in_outbuf()) then call write_outbuf() to write
 ! them to disk now.
 ! NOTE that the I/O server "root" will only have called
-! store_patch_in_outbuf() when handling write_field (int_field)
+! store_patch_in_outbuf() when handling write_field (INT_FIELD)
 ! commands which only arrive AFTER an "iosync" command.
 !              CALL start_timing
               CALL write_outbuf ( handle(DataHandle), use_package(io_form(DataHandle))) 
@@ -1747,7 +1747,7 @@ okay_to_w = .false.
           ALLOCATE( obuf( 4096 ) )
           ! DataHandle is provided as second element of reduced
           CALL int_gen_handle_header( obuf, obufsize, itypesize, &
-                                      reduced(2) , int_ioclose )
+                                      reduced(2) , INT_IOCLOSE )
         ENDIF
 
 !write(0,*)'calling init_store_piece_of_field'
@@ -1774,7 +1774,7 @@ okay_to_w = .false.
         DO WHILE ( icurs .lt. obufsize ) ! {
           hdr_tag = get_hdr_tag( obuf ( icurs / itypesize ) )
           SELECT CASE ( hdr_tag )
-            CASE ( int_field )
+            CASE ( INT_FIELD )
               CALL int_get_write_field_header ( obuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                 DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
                                                 DomainDesc , MemoryOrder , Stagger , DimNames ,              &
@@ -1866,7 +1866,7 @@ okay_to_w = .false.
 !write(0,*) 'A icurs ', icurs, ' obufsize ', obufsize
           hdr_tag = get_hdr_tag( obuf ( icurs / itypesize ) )
           SELECT CASE ( hdr_tag )
-            CASE ( int_field )
+            CASE ( INT_FIELD )
               CALL int_get_write_field_header ( obuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                 DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
                                                 DomainDesc , MemoryOrder , Stagger , DimNames ,              &
@@ -2202,7 +2202,7 @@ okay_to_w = .false.
                   CALL wrf_error_fatal( &
                          "quilt: should have handled int_ioexit already")
 ! Every I/O server handles the "ioclose" request.
-                CASE ( int_ioclose )
+                CASE ( INT_IOCLOSE )
                   CALL int_get_handle_header( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                               DataHandle , code )
                   icurs = icurs + hdrbufsize
@@ -2228,7 +2228,7 @@ okay_to_w = .false.
                      CASE ( IO_INTIO   )
                         CALL ext_int_inquire_filename( handle(DataHandle), fname, fstat, Status )
                         IF ( fstat .EQ. WRF_FILE_OPENED_FOR_WRITE .OR. fstat .EQ. WRF_FILE_OPENED_NOT_COMMITTED ) THEN
-                           CALL ext_int_ioclose(handle(DataHandle),Status)
+                           CALL ext_INT_IOCLOSE(handle(DataHandle),Status)
                         ENDIF
 #endif
 #ifdef YYY
@@ -2306,7 +2306,7 @@ okay_to_w = .false.
 
 ! Every I/O server handles the "open_for_write_commit" request.
 ! In this case, the "okay_to_commit" is simply set to .true. so "write_field"
-! (int_field) requests will initiate writes to disk.  Actual commit will be done after
+! (INT_FIELD) requests will initiate writes to disk.  Actual commit will be done after
 ! all requests in this batch have been handled.
                 CASE ( int_open_for_write_commit )
 
@@ -2315,16 +2315,16 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
                   okay_to_commit(DataHandle) = .true.
 
-! Every I/O server handles the "write_field" (int_field) request.
+! Every I/O server handles the "write_field" (INT_FIELD) request.
 ! If okay_to_write(DataHandle) is .true. then the patch in the
 ! header (bigbuf) is written to disk using pNetCDF.  Note that this is where the actual
 ! "quilting" (reassembly of patches onto a full-size domain) is done.  If
 ! okay_to_write(DataHandle) is .false. then external I/O package interfaces
 ! are called to write metadata for I/O formats that support native metadata.
 !
-! NOTE that the I/O servers will only see write_field (int_field)
+! NOTE that the I/O servers will only see write_field (INT_FIELD)
 ! requests AFTER an "iosync" request.
-                CASE ( int_field )
+                CASE ( INT_FIELD )
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   CALL int_get_write_field_header ( obuf(icurs/itypesize), hdrbufsize, itypesize, ftypesize,  &
                                                     DataHandle , DateStr , VarName , Dummy , FieldType , Comm , IOComm, &
@@ -2332,7 +2332,7 @@ okay_to_w = .false.
                                                     DomainStart , DomainEnd ,                                    &
                                                     MemoryStart , MemoryEnd ,                                    &
                                                     PatchStart , PatchEnd )
-!write(0,*)' int_field ',TRIM(VarName),DataHandle,okay_to_write(DataHandle)
+!write(0,*)' INT_FIELD ',TRIM(VarName),DataHandle,okay_to_write(DataHandle)
                   icurs = icurs + hdrbufsize
 
                   IF ( okay_to_write(DataHandle) ) THEN
@@ -2467,7 +2467,7 @@ okay_to_w = .false.
 ! (via a call to store_patch_in_outbuf_pnc()) then call write_outbuf_pnc() 
 ! to write them to disk now.
 ! NOTE that the I/O server will only have called
-! store_patch_in_outbuf() when handling write_field (int_field)
+! store_patch_in_outbuf() when handling write_field (INT_FIELD)
 ! commands which only arrive AFTER an "iosync" command.
 !              CALL start_timing
 #ifdef PNETCDF_QUILT
@@ -3339,14 +3339,14 @@ SUBROUTINE wrf_quilt_ioclose ( DataHandle, Status )
 #ifdef PNETCDF_QUILT
   IF ( compute_group_master(1) )THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle, int_ioclose )
+                                 DataHandle, INT_IOCLOSE )
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   ENDIF
 #else
   IF ( wrf_dm_on_monitor() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle , int_ioclose )
+                                 DataHandle , INT_IOCLOSE )
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   ENDIF
@@ -4855,7 +4855,7 @@ SUBROUTINE wrf_quilt_write_field ( DataHandle , DateStr , VarName , Field , Fiel
 ! During a "real" write, this routine begins by allocating
 ! int_local_output_buffer if it has not already been allocated.  Sizes
 ! accumulated during "training" are used to determine how big
-! int_local_output_buffer must be.  This routine then stores "int_field"
+! int_local_output_buffer must be.  This routine then stores "INT_FIELD"
 ! headers and associated field data in int_local_output_buffer.  The contents
 ! of int_local_output_buffer are actually sent to the I/O quilt server in
 ! routine wrf_quilt_iosync().  This scheme allows output of multiple variables
