@@ -1059,8 +1059,8 @@ okay_to_w = .false.
                   DEALLOCATE( RData )
 
 ! The I/O server "root" handles the "put_dom_td_integer" request.
-                CASE ( int_dom_td_integer )
-!write(0,*)' int_dom_td_integer '
+                CASE ( INT_DOM_TD_INTEGER )
+!write(0,*)' INT_DOM_TD_INTEGER '
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   ALLOCATE( IData( bigbuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
                   CALL int_get_td_header( bigbuf(icurs/itypesize:), hdrbufsize, itypesize, ftypesize, &
@@ -1095,8 +1095,8 @@ okay_to_w = .false.
                   DEALLOCATE( IData )
 
 ! The I/O server "root" handles the "put_dom_ti_integer" request.
-                CASE ( int_dom_ti_integer )
-!write(0,*)' int_dom_ti_integer '
+                CASE ( INT_DOM_TI_INTEGER )
+!write(0,*)' INT_DOM_TI_INTEGER '
 
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   ALLOCATE( IData( bigbuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
@@ -1183,8 +1183,8 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
 
 ! The I/O server "root" handles the "put_var_ti_char" request.
-                CASE ( int_var_ti_char )
-!write(0,*)' int_var_ti_char '
+                CASE ( INT_VAR_TI_CHAR )
+!write(0,*)' INT_VAR_TI_CHAR '
                   CALL int_get_ti_header_char( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
 
@@ -1215,10 +1215,10 @@ okay_to_w = .false.
 
                   icurs = icurs + hdrbufsize
 
-                CASE ( int_ioexit )
+                CASE ( INT_IOEXIT )
 ! ioexit is now handled by sending negative message length to server
                   CALL wrf_error_fatal( &
-                         "quilt: should have handled int_ioexit already")
+                         "quilt: should have handled INT_IOEXIT already")
 ! The I/O server "root" handles the "ioclose" request.
                 CASE ( INT_IOCLOSE )
                   CALL int_get_handle_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
@@ -1283,17 +1283,17 @@ okay_to_w = .false.
                   ENDIF
 
 ! The I/O server "root" handles the "open_for_write_begin" request.
-                CASE ( int_open_for_write_begin )
+                CASE ( INT_OPEN_FOR_WRITE_BEGIN )
 
                   CALL int_get_ofwb_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                             FileName,SysDepInfo,io_form_arg,DataHandle )
 
-!write(0,*)' int_open_for_write_begin itypesize ',itypesize,' itypesize ',itypesize
-!write(0,*)' int_open_for_write_begin icurs ', icurs, hdrbufsize
-!JMDEBUGwrite(0,*)' int_open_for_write_begin FileName ',TRIM(FileName) , ' DataHandle ', DataHandle
-!write(0,*)' int_open_for_write_begin SysDepInfo ',TRIM(SysDepInfo) 
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN itypesize ',itypesize,' itypesize ',itypesize
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN icurs ', icurs, hdrbufsize
+!JMDEBUGwrite(0,*)' INT_OPEN_FOR_WRITE_BEGIN FileName ',TRIM(FileName) , ' DataHandle ', DataHandle
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN SysDepInfo ',TRIM(SysDepInfo) 
                   icurs = icurs + hdrbufsize
-!write(0,*)' int_open_for_write_begin new icurs,tag,size ', icurs, get_hdr_tag( bigbuf(icurs/itypesize) ),get_hdr_rec_size( bigbuf(icurs/itypesize) )
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN new icurs,tag,size ', icurs, get_hdr_tag( bigbuf(icurs/itypesize) ),get_hdr_rec_size( bigbuf(icurs/itypesize) )
                 
                   io_form(DataHandle) = io_form_arg
 
@@ -1420,7 +1420,7 @@ okay_to_w = .false.
                         Status = 0
                     END SELECT
                   ENDIF
-                CASE ( int_iosync )
+                CASE ( INT_IOSYNC )
                   CALL int_get_handle_header( bigbuf(icurs/itypesize), hdrbufsize, itypesize, &
                                             DataHandle , code )
                   icurs = icurs + hdrbufsize
@@ -2028,7 +2028,7 @@ okay_to_w = .false.
                   DEALLOCATE( RData )
 
 ! Every I/O server handles the "put_dom_td_integer" request.
-                CASE ( int_dom_td_integer )
+                CASE ( INT_DOM_TD_INTEGER )
 
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   ALLOCATE( IData( obuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
@@ -2068,7 +2068,7 @@ okay_to_w = .false.
                    DEALLOCATE( IData )
 
 ! Every I/O server handles the "put_dom_ti_integer" request.
-                CASE ( int_dom_ti_integer )
+                CASE ( INT_DOM_TI_INTEGER )
 
                   CALL mpi_type_size( MPI_INTEGER, ftypesize, ierr )
                   ALLOCATE( IData( obuf(icurs/itypesize + 4 ) ) )      ! 5 is the count of data items for this record ; defined in collect_on_comm.c
@@ -2161,7 +2161,7 @@ okay_to_w = .false.
                   icurs = icurs + hdrbufsize
 
 ! Every I/O server handles the "put_var_ti_char" request.
-                CASE ( int_var_ti_char )
+                CASE ( INT_VAR_TI_CHAR )
 
                   CALL int_get_ti_header_char( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                                DataHandle, Element, VarName, CData, code )
@@ -2197,10 +2197,10 @@ okay_to_w = .false.
 
                   icurs = icurs + hdrbufsize
 
-                CASE ( int_ioexit )
+                CASE ( INT_IOEXIT )
 ! ioexit is now handled by sending negative message length to server
                   CALL wrf_error_fatal( &
-                         "quilt: should have handled int_ioexit already")
+                         "quilt: should have handled INT_IOEXIT already")
 ! Every I/O server handles the "ioclose" request.
                 CASE ( INT_IOCLOSE )
                   CALL int_get_handle_header( obuf(icurs/itypesize), hdrbufsize, itypesize, &
@@ -2258,17 +2258,17 @@ okay_to_w = .false.
                   ENDIF
 
 ! Every I/O server handles the "open_for_write_begin" request.
-                CASE ( int_open_for_write_begin )
+                CASE ( INT_OPEN_FOR_WRITE_BEGIN )
 
                   CALL int_get_ofwb_header( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                             FileName,SysDepInfo,io_form_arg,DataHandle )
 
-!write(0,*)' int_open_for_write_begin itypesize ',itypesize,' itypesize ',itypesize
-!write(0,*)' int_open_for_write_begin icurs ', icurs, hdrbufsize
-!JMDEBUGwrite(0,*)' int_open_for_write_begin FileName ',TRIM(FileName) , ' DataHandle ', DataHandle
-!write(0,*)' int_open_for_write_begin SysDepInfo ',TRIM(SysDepInfo) 
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN itypesize ',itypesize,' itypesize ',itypesize
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN icurs ', icurs, hdrbufsize
+!JMDEBUGwrite(0,*)' INT_OPEN_FOR_WRITE_BEGIN FileName ',TRIM(FileName) , ' DataHandle ', DataHandle
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN SysDepInfo ',TRIM(SysDepInfo) 
                   icurs = icurs + hdrbufsize
-!write(0,*)' int_open_for_write_begin new icurs,tag,size ', icurs, get_hdr_tag( bigbuf(icurs/itypesize) ),get_hdr_rec_size( bigbuf(icurs/itypesize) )
+!write(0,*)' INT_OPEN_FOR_WRITE_BEGIN new icurs,tag,size ', icurs, get_hdr_tag( bigbuf(icurs/itypesize) ),get_hdr_rec_size( bigbuf(icurs/itypesize) )
                 
                   io_form(DataHandle) = io_form_arg
 
@@ -2447,7 +2447,7 @@ okay_to_w = .false.
                         Status = 0
                     END SELECT
                   ENDIF
-                CASE ( int_iosync )
+                CASE ( INT_IOSYNC )
                   CALL int_get_handle_header( obuf(icurs/itypesize), hdrbufsize, itypesize, &
                                             DataHandle , code )
                   icurs = icurs + hdrbufsize
@@ -3423,7 +3423,7 @@ SUBROUTINE wrf_quilt_ioexit( Status )
 !ARP Send the ioexit message just once to each IOServer when using parallel IO
   IF( compute_group_master(1) ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle, int_ioexit )
+                                 DataHandle, INT_IOEXIT )
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   END IF
@@ -3431,7 +3431,7 @@ SUBROUTINE wrf_quilt_ioexit( Status )
 
   IF ( wrf_dm_on_monitor() ) THEN
      CALL int_gen_handle_header( hdrbuf, hdrbufsize, itypesize, &
-                                 DataHandle , int_ioexit )  ! Handle is dummy
+                                 DataHandle , INT_IOEXIT )  ! Handle is dummy
   ELSE
      CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
   ENDIF
@@ -3809,7 +3809,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_integer ( DataHandle,Element,   Data, Count,  St
       IF ( compute_group_master(1) )THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
                                  DataHandle, locElement, Data, Count,     &
-                                 int_dom_ti_integer )
+                                 INT_DOM_TI_INTEGER )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
@@ -3817,7 +3817,7 @@ SUBROUTINE wrf_quilt_put_dom_ti_integer ( DataHandle,Element,   Data, Count,  St
       IF ( wrf_dm_on_monitor() ) THEN
          CALL int_gen_ti_header( hdrbuf, hdrbufsize, itypesize, typesize, &
                                  DataHandle, locElement, Data, Count,     &
-                                 int_dom_ti_integer )
+                                 INT_DOM_TI_INTEGER )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
@@ -4513,7 +4513,7 @@ SUBROUTINE wrf_quilt_put_var_ti_char ( DataHandle,Element,  Varname, Data,  Stat
       IF ( compute_group_master(1) ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
                                       DataHandle, TRIM(Element),     &
-                                      TRIM(VarName), TRIM(Data), int_var_ti_char )
+                                      TRIM(VarName), TRIM(Data), INT_VAR_TI_CHAR )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
@@ -4521,7 +4521,7 @@ SUBROUTINE wrf_quilt_put_var_ti_char ( DataHandle,Element,  Varname, Data,  Stat
       IF ( wrf_dm_on_monitor() ) THEN
          CALL int_gen_ti_header_char( hdrbuf, hdrbufsize, itypesize, &
                                       DataHandle, TRIM(Element),     &
-                                      TRIM(VarName), TRIM(Data), int_var_ti_char )
+                                      TRIM(VarName), TRIM(Data), INT_VAR_TI_CHAR )
       ELSE
          CALL int_gen_noop_header( hdrbuf, hdrbufsize, itypesize )
       ENDIF
